@@ -1,0 +1,106 @@
+$ node labs/week14/work/app.cjs
+history: [
+  { kind: 'decision', permitted: true },
+  { kind: 'audit', memberId: 7 }
+]
+{"kind":"results","found":["Book 1","Book 2","Book 4"],"failed":[{"id":-3,"error":"invalid id"}]}
+{"kind":"results","found":[],"failed":[]}
+{"kind":"rejected-input","value":"not a list"}
+{"kind":"cancelled","ids":[10,11,12],"reason":"batch aborted"}
+{"kind":"results","found":["Book 20"],"failed":[]}
+lookup-books listeners: 0
+borrow-request listeners: 0
+
+$ node --unhandled-rejections=strict --test labs/week14/tests/batch.test.cjs
+TAP version 13
+# Subtest: empty input and invalid limit
+ok 1 - empty input and invalid limit
+  ---
+  duration_ms: 2.923184
+  type: 'test'
+  ...
+# Subtest: bounded overlap, reversed completion, mixed failures, input order
+ok 2 - bounded overlap, reversed completion, mixed failures, input order
+  ---
+  duration_ms: 6.633593
+  type: 'test'
+  ...
+# Subtest: optional cancellation variant: abort drains active operations
+ok 3 - optional cancellation variant: abort drains active operations
+  ---
+  duration_ms: 1.65144
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 79.467369
+
+$ node --unhandled-rejections=strict --test labs/week14/work/app.test.cjs
+TAP version 13
+# Subtest: valid, invalid and empty searches through the event shell
+ok 1 - valid, invalid and empty searches through the event shell
+  ---
+  duration_ms: 44.059623
+  type: 'test'
+  ...
+# Subtest: bad payload is rejected before any lookup starts
+ok 2 - bad payload is rejected before any lookup starts
+  ---
+  duration_ms: 0.632693
+  type: 'test'
+  ...
+# Subtest: a newer search aborts the older one, no stale results shown
+ok 3 - a newer search aborts the older one, no stale results shown
+  ---
+  duration_ms: 2.597397
+  type: 'test'
+  ...
+# Subtest: dispose removes every listener and aborts running work
+ok 4 - dispose removes every listener and aborts running work
+  ---
+  duration_ms: 1.038698
+  type: 'test'
+  ...
+# Subtest: creating and disposing twice does not stack handlers
+ok 5 - creating and disposing twice does not stack handlers
+  ---
+  duration_ms: 0.398385
+  type: 'test'
+  ...
+# Subtest: real fixture: abort cleans up timers and listeners
+ok 6 - real fixture: abort cleans up timers and listeners
+  ---
+  duration_ms: 7.075338
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 121.580086
+
+$ node labs/week14/examples/event-async-demo.cjs
+display: Book 2
+stale-result check passed
+
+$ node /tmp/week14-ts/types.js
+valid: accepted
+empty ids: accepted
+string id: rejected
+fractional id: rejected
+limit too big: rejected
+missing ids: rejected
+null: rejected
+ids to look up: 1, 2, -3
+Book 1
+failed: Error: invalid id
